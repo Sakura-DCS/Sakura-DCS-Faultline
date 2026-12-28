@@ -1,0 +1,18 @@
+{
+  "filename": "Caucasus-Faultline.miz",
+  "script": "l10n/DEFAULT/Coastline.lua",
+  "modules": [
+    "SiteLayout",
+    "AirTasking",
+    "AirOps",
+    "AirLoads",
+    "Patrol",
+    "Runway",
+    "Awacs",
+    "Carrier",
+    "Ground",
+    "Convoy",
+    "Coastline"
+  ],
+  "pages": 0
+}
