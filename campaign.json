@@ -2,17 +2,21 @@
   "filename": "Caucasus-Faultline.miz",
   "script": "l10n/DEFAULT/Coastline.lua",
   "modules": [
-    "SiteLayout",
-    "AirTasking",
-    "AirOps",
-    "AirLoads",
-    "Patrol",
-    "Runway",
-    "Awacs",
-    "Carrier",
-    "Ground",
-    "Convoy",
-    "Coastline"
+    "src/core/SiteLayout",
+    "src/air/AirTasking",
+    "src/air/AirOps",
+    "src/air/AirLoads",
+    "src/air/Patrol",
+    "src/atc/Runway",
+    "src/air/Awacs",
+    "src/naval/Carrier",
+    "src/ground/Ground",
+    "src/ground/Convoy",
+    "config/Rules",
+    "src/core/Airfields",
+    "src/core/Players",
+    "src/ground/Capture",
+    "src/core/Campaign"
   ],
   "pages": 0
 }

@@ -79,16 +79,7 @@ for id,spec in pairs(FieldConfig) do
     bases[id]=b
     AirfieldData[id]={id=id,name=b:getName(),zh=b:getName(),icao="T"..id,length_m=2500}
 end
-local function modules()
-    local scripts={}
-    for _,name in ipairs({"SiteLayout","AirTasking","AirOps","AirLoads","Patrol","Runway","Awacs","Carrier","Ground","Convoy","Coastline"}) do
-        local f=assert(io.open(name..".lua"))
-        scripts[#scripts+1]=f:read("*a")
-        f:close()
-    end
-    return table.concat(scripts,"\n")
-end
-local script=... or modules()
+local script=... or dofile("tests/source.lua").combined()
 local fields,tick=assert(loadstring(script.."\nreturn fields,tick"))()
 local sites={}
 for _,s in ipairs(fields) do

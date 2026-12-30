@@ -23,7 +23,7 @@ net={
         messages=messages+1
     end,
 }
-dofile("FaultlineSlots.lua")
+dofile("hooks/FaultlineSlots.lua")
 assert(not hooks.onPlayerTryChangeCoalition and not hooks.onPlayerTryChangeSlot)
 for i=1,2 do
     side=i

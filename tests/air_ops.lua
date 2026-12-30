@@ -1,7 +1,5 @@
 -- Run from Faultline with Lua 5.1. DCS native controller and aircraft states are mocked.
-local function module(name)
-    return assert(loadstring(assert(io.open(name..".lua")):read("*a").."\nreturn "..name))()
-end
+local module=dofile("tests/source.lua").module
 local now,groups,warnings = 0,{},{}
 timer={getTime=function() return now end}
 env={info=function() end,warning=function(s) warnings[#warnings+1]=s end}

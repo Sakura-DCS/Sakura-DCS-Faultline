@@ -1,6 +1,6 @@
 # 对抗·高加索分界线
 
-[源码构建与安装](#主机安装) · [任务简报与频率](data/brief.lua)
+[源码构建与安装](#主机安装) · [任务简报与频率](data/brief.lua) · [开发与测试](docs/DEVELOPMENT.md)
 
 | 阵营 | 开局 | 防守核心 | 进攻目标 |
 | --- | --- | --- | --- |
@@ -15,9 +15,9 @@
 
 跑道 1200 点，每座机库 250 点。按游戏弹头装药量累计扣血。跑道归零才封场，最后一次有效命中 15 分钟后恢复满血。机库各自计伤，归零才扣 1 个出动名额，占领后重置。已升空的飞机可继续飞行。
 
-[Runway.lua](Runway.lua) 读取炸弹、火箭和导弹的游戏字段 explosiveMass，缺失或为零时取 shapedExplosiveMass。每单位扣 1 点，缺少有效数据时只记录日志。跑道按机场共享耐久，落点须位于跑道内。机库按命中事件或距模型中心 30 米内的落点计伤，同一弹药对同一设施只结算一次。DCS 模型提前被毁时在空位重建，沿用剩余耐久和出动名额。以上数值仅用于游戏平衡。
+[Runway.lua](src/atc/Runway.lua) 读取炸弹、火箭和导弹的游戏字段 explosiveMass，缺失或为零时取 shapedExplosiveMass。每单位扣 1 点，缺少有效数据时只记录日志。跑道按机场共享耐久，落点须位于跑道内。机库按命中事件或距模型中心 30 米内的落点计伤，同一弹药对同一设施只结算一次。DCS 模型提前被毁时在空位重建，沿用剩余耐久和出动名额。以上数值仅用于游戏平衡。
 
-[Coastline.lua](Coastline.lua) 中的 runwayHP、hangarHP 和 repairTime 控制耐久及跑道修复时间。
+[Airfields.lua](src/core/Airfields.lua) 中的 runwayHP、hangarHP 和 repairTime 控制耐久及跑道修复时间。
 
 ## 主机安装
 
@@ -27,13 +27,13 @@
 cargo run --locked --manifest-path services/backend/Cargo.toml --bin pack -- missions/Faultline services/server/config ./Caucasus-Faultline.miz
 ```
 
-将生成的 `Caucasus-Faultline.miz` 放到主机 Saved Games 对应实例的 `Missions/` 下，保留文件名以便脚本识别。将 [FaultlineSlots.lua](FaultlineSlots.lua) 放入同一实例的 `Scripts/Hooks/`，用于检查双方出生机场、封场和名额。它可与 CoastlineSlots.lua 共存。玩家无需安装脚本。
+将生成的 `Caucasus-Faultline.miz` 放到主机 Saved Games 对应实例的 `Missions/` 下，保留文件名以便脚本识别。将 [FaultlineSlots.lua](hooks/FaultlineSlots.lua) 放入同一实例的 `Scripts/Hooks/`，用于检查双方出生机场、封场和名额。它可与 CoastlineSlots.lua 共存。玩家无需安装脚本。
 
 配套的天气和重启脚本位于 `services/server/hooks/`，分别为 `IronWeather.lua` 和 `SakuraRestart.lua`，兼容两套任务，自动天气、胜利后重启需要项目配套服务。蓝胜设置 900=1、910=1，红胜设置 900=2、920=1。单独加载任务可使用离线天气。
 
 ## 验证
 
-在本目录用 Lua 5.1 运行以下命令。测试用模拟对象代替 DCS。
+安装 Python 和 Lupa 后，在本目录运行 `python tests/run.py --source-only` 可一次完成全部模拟。也可用 Lua 5.1 分别运行以下命令。测试用模拟对象代替 DCS。
 
 ```sh
 lua tests/slots.lua
