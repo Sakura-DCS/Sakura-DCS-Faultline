@@ -1,6 +1,6 @@
 # 对抗·高加索分界线
 
-[联机包](https://github.com/Sakura-DCS/Sakura-DCS-Faultline/raw/refs/heads/main/Faultline-Server.zip) · [任务文件](https://github.com/Sakura-DCS/Sakura-DCS-Faultline/raw/refs/heads/main/Caucasus-Faultline.miz) · [任务简报与频率](data/brief.lua)
+[源码构建与安装](#主机安装) · [任务简报与频率](data/brief.lua)
 
 | 阵营 | 开局 | 防守核心 | 进攻目标 |
 | --- | --- | --- | --- |
@@ -21,9 +21,15 @@
 
 ## 主机安装
 
-将联机包内的 Missions 和 Scripts 合并到主机的 Saved Games 对应实例目录，选择 Caucasus-Faultline.miz。保留文件名以便脚本识别。FaultlineSlots.lua 负责检查双方出生机场、封场和名额，可与原版 CoastlineSlots.lua 共存。玩家无需安装脚本。
+仓库仅提供源码。构建任务需要 Rust 工具链和配套的私有服务端仓库。将本仓库放在 `missions/Faultline/`，将服务端仓库放在 `services/`，从两个目录的共同父目录运行以下命令。
 
-天气和重启脚本兼容两套任务，自动天气、胜利后重启需要项目配套服务。蓝胜设置 900=1、910=1，红胜设置 900=2、920=1。单独加载任务可使用离线天气。
+```sh
+cargo run --locked --manifest-path services/backend/Cargo.toml --bin pack -- missions/Faultline services/server/config ./Caucasus-Faultline.miz
+```
+
+将生成的 `Caucasus-Faultline.miz` 放到主机 Saved Games 对应实例的 `Missions/` 下，保留文件名以便脚本识别。将 [FaultlineSlots.lua](FaultlineSlots.lua) 放入同一实例的 `Scripts/Hooks/`，用于检查双方出生机场、封场和名额。它可与 CoastlineSlots.lua 共存。玩家无需安装脚本。
+
+配套的天气和重启脚本位于 `services/server/hooks/`，分别为 `IronWeather.lua` 和 `SakuraRestart.lua`，兼容两套任务，自动天气、胜利后重启需要项目配套服务。蓝胜设置 900=1、910=1，红胜设置 900=2、920=1。单独加载任务可使用离线天气。
 
 ## 验证
 
