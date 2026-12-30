@@ -1,39 +1,77 @@
-# 对抗·高加索分界线
+# Caucasus Faultline
 
-[源码构建与安装](#主机安装) · [任务简报与频率](data/brief.lua) · [开发与测试](docs/DEVELOPMENT.md)
+**English** · [简体中文](README.zh-CN.md)
 
-| 阵营 | 开局 | 防守核心 | 进攻目标 |
+[Mission briefing and frequencies (Chinese)](data/brief.lua) · [Server setup](#server-setup) · [Tests](#tests) · [Tactical map](https://dcs.romimax.com/tactical)
+
+Faultline is a DCS World PvP campaign with AI support on both sides. Capture the other team's home base to win. You can go straight for it on your first sortie or take airfields along the way so you can start closer to the front next time.
+
+| Side | Starting airfields | Defend | Capture to win |
 | --- | --- | --- | --- |
-| 红方 | 西部 10 场 | 阿纳帕-维迪泽瓦 | 瓦兹亚尼（Vaziani） |
-| 蓝方 | 东部 11 场 | 瓦兹亚尼 | 阿纳帕-维迪泽瓦（Anapa-Vityazevo） |
+| Red | 10 in the west | Anapa-Vityazevo | Vaziani |
+| Blue | 11 in the east | Vaziani | Anapa-Vityazevo |
 
-双方均可从己方开放机场动态出生，支持冷、热启动。西部包括苏呼米、古达乌塔、索契、迈科普及更西面的机场。东部包括巴统、科布列季、塞纳基、库塔伊西、矿水城、纳尔奇克、莫兹多克、别斯兰和第比利斯周边三场。
+Use dynamic spawn at any open friendly airfield with a free slot. You can start cold or hot. Red holds Sukhumi, Gudauta, Sochi, Maykop and the fields farther west. Blue holds Batumi, Kobuleti, Senaki, Kutaisi, Mineralnye Vody, Nalchik, Mozdok, Beslan and the three fields around Tbilisi.
 
-清除防空、守军、进入 6 公里范围的援军和本场巡逻机后，进攻方至少一架玩家飞机须在场中心 6 公里内连续停留 60 秒。全部离开或援军进场会重置计时。普通机场可反复易手。先占领敌方核心即胜，可直接突袭。炸毁跑道只会封场。
+## Taking an airfield
 
-## 设施耐久
+Clear the air defences, ground troops and local fighter patrol. Reinforcements count as defenders once they come within 6 km of the airfield centre.
 
-跑道 1200 点，每座机库 250 点。按游戏弹头装药量累计扣血。跑道归零才封场，最后一次有效命中 15 分钟后恢复满血。机库各自计伤，归零才扣 1 个出动名额，占领后重置。已升空的飞机可继续飞行。
+Keep at least one player aircraft from your side within **6 km for 60 consecutive seconds**. You can orbit or land. If everyone leaves the circle or the defenders return, the timer resets. Either side can retake a field until a home base falls.
 
-[Runway.lua](src/atc/Runway.lua) 读取炸弹、火箭和导弹的游戏字段 explosiveMass，缺失或为零时取 shapedExplosiveMass。每单位扣 1 点，缺少有效数据时只记录日志。跑道按机场共享耐久，落点须位于跑道内。机库按命中事件或距模型中心 30 米内的落点计伤，同一弹药对同一设施只结算一次。DCS 模型提前被毁时在空位重建，沿用剩余耐久和出动名额。以上数值仅用于游戏平衡。
+## Runways and hangars
 
-[Airfields.lua](src/core/Airfields.lua) 中的 runwayHP、hangarHP 和 repairTime 控制耐久及跑道修复时间。
+Closing a runway stops departures. The airfield stays with its current owner until the capture timer runs out.
 
-## 主机安装
+| Facility | Hit points | What happens at zero |
+| --- | --- | --- |
+| Runways | 1,200 shared per airfield | The field closes. Runways recover fully 15 minutes after the last valid hit. |
+| Hangar | 250 each | The field loses one slot from the total shared by players and AI. Aircraft already airborne can keep flying. |
 
-仓库仅提供源码。构建任务需要 Rust 工具链和配套的私有服务端仓库。将本仓库放在 `missions/Faultline/`，将服务端仓库放在 `services/`，从两个目录的共同父目录运行以下命令。
+Capturing a field reopens its runways and restores hangar capacity. If DCS destroys a hangar model before its hit points reach zero, the script replaces the model at a free spot and keeps the remaining points and slot.
+
+[Runway.lua](src/atc/Runway.lua) reads `explosiveMass` from the DCS warhead data for bombs, rockets and missiles. It falls back to `shapedExplosiveMass` if the first value is missing or zero. Each unit costs one hit point. With no valid value, the script logs the event and applies no damage.
+
+Runway impacts must fall on the runway surface. A hangar takes damage from a direct hit or an impact within 30 m of its centre. Each weapon counts only once per facility. To change the campaign values, edit `runwayHP`, `hangarHP` and `repairTime` in [Airfields.lua](src/core/Airfields.lua).
+
+## Radar and AI flights
+
+The AI dispatchers and the [tactical map](https://dcs.romimax.com/tactical) share radar contacts from aircraft in flight, ships and ground-based air defences. Each side gets one track per contact. Air and ground tracks disappear when the last sensor loses contact. The map needs matching versions of `SakuraTelemetry.lua` and the Rust API.
+
+Sweep and intercept flights start the DCS `Fighter Sweep` task at departure. They search continuously, give fixed-wing aircraft priority and leave ground targets to other flights. Sweeps use the maximum-range setting. Interceptors use the midpoint between maximum range and the no-escape zone. DCS decides when to fire. Look for `missile launch` and `kill` in the `[IronAir]` log entries.
+
+<a name="主机安装"></a>
+
+## Server setup
+
+Players don't need to install scripts. To host Faultline, you'll need Rust and access to the packer and configuration in our private server repository. This repository contains the mission source only.
+
+Check out Faultline in `missions/Faultline/` and the server repository in `services/`. Run this command from the directory containing both `missions/` and `services/`.
 
 ```sh
 cargo run --locked --manifest-path services/backend/Cargo.toml --bin pack -- missions/Faultline services/server/config ./Caucasus-Faultline.miz
 ```
 
-将生成的 `Caucasus-Faultline.miz` 放到主机 Saved Games 对应实例的 `Missions/` 下，保留文件名以便脚本识别。将 [FaultlineSlots.lua](hooks/FaultlineSlots.lua) 放入同一实例的 `Scripts/Hooks/`，用于检查双方出生机场、封场和名额。它可与 CoastlineSlots.lua 共存。玩家无需安装脚本。
+1. Copy `Caucasus-Faultline.miz` to `Saved Games/<server>/Missions/`. Keep the filename so the hook recognises the mission.
+2. Put [FaultlineSlots.lua](hooks/FaultlineSlots.lua) in `Saved Games/<server>/Scripts/Hooks/` for the same instance. It checks field ownership, closures and free slots for both sides. You can leave `CoastlineSlots.lua` installed.
 
-配套的天气和重启脚本位于 `services/server/hooks/`，分别为 `IronWeather.lua` 和 `SakuraRestart.lua`，兼容两套任务，自动天气、胜利后重启需要项目配套服务。蓝胜设置 900=1、910=1，红胜设置 900=2、920=1。单独加载任务可使用离线天气。
+The mission can use offline weather. Live weather and automatic restarts after a win require the server services and the `IronWeather.lua` and `SakuraRestart.lua` hooks in `services/server/hooks/`. Both hooks also work with Iron Coast.
 
-## 验证
+| Winner | DCS mission flags |
+| --- | --- |
+| Blue | `900=1` and `910=1` |
+| Red | `900=2` and `920=1` |
 
-安装 Python 和 Lupa 后，在本目录运行 `python tests/run.py --source-only` 可一次完成全部模拟。也可用 Lua 5.1 分别运行以下命令。测试用模拟对象代替 DCS。
+## Tests
+
+From the Faultline repository root, run the simulations with Python 3 and Lupa's Lua 5.1 runtime. The tests use mock DCS objects and don't need the private packer.
+
+```sh
+python -m pip install lupa
+python tests/run.py --source-only
+```
+
+To run the individual scenarios with Lua 5.1, use these commands.
 
 ```sh
 lua tests/slots.lua
@@ -42,10 +80,4 @@ lua -e "attacker=2" tests/free_flight.lua
 lua tests/air_ops.lua
 ```
 
-## 共享雷达
-
-双方调度器与网站共用在空飞机、舰艇和地面防空雷达的当前探测结果，按阵营去重，失联不保留。网站需配套更新 SakuraTelemetry.lua 和 Rust API。
-
-## 空战与对地航迹
-
-进攻和增援拦截编队从出发航点启用 Fighter Sweep，持续搜索，优先交战固定翼飞机，禁止对地攻击。进攻机采用 DCS 最大射程发射策略，拦截机采用最大射程与不可逃逸区间的中间值。实际开火由 DCS 判断。日志中的 [IronAir] missile launch 和 kill 分别记录发射和击杀。地面雷达航迹同时提供给 AI 调度和战术地图，丢失即移除。
+The [development notes (Chinese)](docs/DEVELOPMENT.md) cover the source layout and tests for a packed mission.
